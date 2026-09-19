@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+.birthday-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: rgba(5, 7, 12, .78); backdrop-filter: blur(12px); }
+.birthday-modal .birthday-shell { width: min(100%, 1120px); max-height: min(900px, calc(100vh - 40px)); overflow-y: auto; border: 1px solid rgba(243,238,230,.14); border-radius: 8px; box-shadow: 0 28px 100px rgba(0,0,0,.5); }
+.birthday-close { position: fixed; top: 28px; right: 28px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; color: #f3eee6; background: rgba(16,17,22,.82); border: 1px solid rgba(243,238,230,.24); border-radius: 50%; cursor: pointer; }
+.birthday-close:hover { color: #101116; background: #dcb77d; }
+.birthday-shell { --night: #101116; --cream: #f3eee6; --muted-cream: #aaa6a0; --gold: #dcb77d; --coral: #e78c76; min-height: 100vh; overflow: hidden; position: relative; isolation: isolate; color: var(--cream); background: radial-gradient(circle at 82% 14%, #3a2930 0, transparent 30%), radial-gradient(circle at 12% 80%, #172733 0, transparent 32%), var(--night); font-family: 'DM Sans', sans-serif; padding: 30px clamp(22px, 6vw, 88px) 26px; }
+.birthday-shell::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .12; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px); background-size: 72px 72px; mask-image: linear-gradient(to bottom, black, transparent 80%); }
+.birthday-orb { position: absolute; z-index: -1; border: 1px solid rgba(220,183,125,.18); border-radius: 999px; }
+.birthday-orb-one { width: 420px; height: 420px; right: -190px; top: 110px; box-shadow: 0 0 0 38px rgba(220,183,125,.025), 0 0 0 76px rgba(220,183,125,.02); }
+.birthday-orb-two { width: 180px; height: 180px; left: -105px; bottom: 70px; border-color: rgba(231,140,118,.2); }
+.birthday-nav, .birthday-footer { display: flex; align-items: center; justify-content: space-between; max-width: 1120px; margin: 0 auto; }
+.birthday-brand { display: flex; align-items: center; gap: 12px; color: var(--cream); text-decoration: none; font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
+.birthday-brand small { color: var(--muted-cream); font-size: 10px; font-weight: 400; letter-spacing: .08em; margin-left: 5px; }
+.birthday-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; color: var(--night); background: var(--gold); border-radius: 50%; }
+.birthday-nav-note, .birthday-kicker, .countdown-heading, .birthday-footer { color: var(--muted-cream); font: 10px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
+.birthday-hero { max-width: 1120px; margin: 0 auto; padding: clamp(90px, 15vh, 170px) 0 80px; }
+.birthday-kicker { display: flex; align-items: center; gap: 12px; color: var(--gold); }
+.birthday-kicker span { width: 30px; height: 1px; background: currentColor; opacity: .6; }
+.birthday-overline { margin: 30px 0 14px; color: var(--coral); font: 500 13px 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+.birthday-hero h1 { max-width: 750px; margin: 0; color: var(--cream); font-size: clamp(48px, 8vw, 98px); line-height: .96; letter-spacing: -.065em; }
+.birthday-hero h1 em { color: var(--gold); font-family: 'Playfair Display', serif; font-weight: 600; }
+.birthday-intro { max-width: 450px; margin: 28px 0 0; color: var(--muted-cream); font-size: 16px; line-height: 1.7; }
+.birthday-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 36px; }
+.birthday-primary, .birthday-secondary { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 13px; }
+.birthday-primary { padding: 14px 18px; color: var(--night); background: var(--gold); border-radius: 3px; transition: transform .2s, background .2s; }
+.birthday-primary:hover { background: #f0ca91; transform: translateY(-2px); }
+.birthday-secondary { color: var(--cream); border-bottom: 1px solid rgba(243,238,230,.4); padding-bottom: 5px; }
+.countdown-card { max-width: 1120px; margin: 0 auto; padding: 22px 0 18px; border-top: 1px solid rgba(243,238,230,.2); border-bottom: 1px solid rgba(243,238,230,.2); }
+.countdown-heading { display: flex; justify-content: space-between; margin-bottom: 18px; }
+.countdown-heading span:last-child { color: var(--gold); }
+.countdown-grid { display: flex; gap: clamp(22px, 6vw, 76px); }
+.countdown-unit strong, .countdown-unit span { display: block; }
+.countdown-unit strong { color: var(--cream); font: 500 clamp(35px, 5vw, 58px) 'DM Mono', monospace; letter-spacing: -.08em; }
+.countdown-unit span { margin-top: 3px; color: var(--muted-cream); font: 10px 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
+.birthday-footer { max-width: 1120px; padding-top: 22px; }
+@media (max-width: 600px) { .birthday-shell { padding: 22px 20px 20px; } .birthday-nav-note { display: none; } .birthday-brand small { display: none; } .birthday-hero { padding: 100px 0 74px; } .birthday-hero h1 { font-size: clamp(46px, 15vw, 74px); } .birthday-intro { font-size: 15px; } .birthday-actions { align-items: flex-start; flex-direction: column; gap: 20px; } .countdown-grid { justify-content: space-between; gap: 12px; } .countdown-unit strong { font-size: clamp(24px, 9vw, 42px); } .birthday-footer { gap: 16px; align-items: flex-start; flex-direction: column; } }
