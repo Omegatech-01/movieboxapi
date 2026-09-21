@@ -34,29 +34,35 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const detailsResponse = await movieBoxClient.getItemDetails(subjectId)
+    const [detailsResult, downloadsResult, streamResult] = await Promise.allSettled([
+      movieBoxClient.getItemDetails(subjectId),
+      movieBoxClient.getDownloads(subjectId, detailPath, season, episode),
+      movieBoxClient.getStream(subjectId, detailPath, season, episode),
+    ])
+    const detailsResponse = detailsResult.status === "fulfilled" ? detailsResult.value : { data: {} }
+    const downloadsResponse = downloadsResult.status === "fulfilled" ? downloadsResult.value : { data: { downloads: [], captions: [] }, error: downloadsResult.reason instanceof Error ? downloadsResult.reason.message : "Downloads unavailable" }
+    const streamResponse = streamResult.status === "fulfilled" ? streamResult.value : { error: streamResult.reason instanceof Error ? streamResult.reason.message : "Stream unavailable" }
     const movieTitle = detailsResponse.data?.subject?.title || detailsResponse.data?.title || "Movie"
-
-    const downloadsResponse = await movieBoxClient.getDownloads(subjectId, detailPath, season, episode)
-    const subtitlesResponse = await movieBoxClient.getSubtitles(subjectId, detailPath, season, episode)
-    const streamResponse = await movieBoxClient.getStream(subjectId, detailPath, season, episode)
+    const subtitlesResponse = downloadsResponse
 
     const processedDownloads = {
       ...downloadsResponse,
       data: {
         ...downloadsResponse.data,
-        downloads: downloadsResponse.data?.downloads?.map((item: any) => {
-          const sourceUrl = firstMediaUrl(item)
-          const quality = qualityLabel(item)
-          return {
-            ...item,
-            ...(sourceUrl ? {
-              url: sourceUrl,
-              streamUrl: proxyUrl(sourceUrl, request),
-              downloadUrl: proxyDownloadUrl(sourceUrl, movieTitle, quality, request),
-            } : {}),
-          }
-        }),
+          downloads: downloadsResponse.data?.downloads?.map((item: any) => {
+            const sourceUrl = firstMediaUrl(item)
+            const quality = qualityLabel(item)
+            const proxiedDownloadUrl = sourceUrl ? proxyDownloadUrl(sourceUrl, movieTitle, quality, request) : undefined
+            return {
+              ...item,
+              ...(sourceUrl ? {
+                url: sourceUrl,
+                streamUrl: proxyUrl(sourceUrl, request),
+                downloadUrl: proxiedDownloadUrl,
+                download_url: proxiedDownloadUrl,
+              } : {}),
+            }
+          }),
       },
     }
 
@@ -141,12 +147,14 @@ export async function POST(request: NextRequest) {
           downloads: downloadsResponse.data?.downloads?.map((item: any) => {
             const sourceUrl = firstMediaUrl(item)
             const quality = qualityLabel(item)
+            const proxiedDownloadUrl = sourceUrl ? proxyDownloadUrl(sourceUrl, movieTitle, quality, request) : undefined
             return {
               ...item,
               ...(sourceUrl ? {
                 url: sourceUrl,
                 streamUrl: proxyUrl(sourceUrl, request),
-                downloadUrl: proxyDownloadUrl(sourceUrl, movieTitle, quality, request),
+                downloadUrl: proxiedDownloadUrl,
+                download_url: proxiedDownloadUrl,
               } : {}),
             }
           }),

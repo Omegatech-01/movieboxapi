@@ -289,17 +289,17 @@ export class MovieBoxClient {
    * Get downloads + captions in a single response (legacy combined endpoint).
    */
   async getDownloads(subjectId: string, detailPath: string, season = 0, episode = 0): Promise<any> {
-    const url = getAbsoluteUrl("/wefeed-h5-bff/web/subject/download", this.baseUrl)
-    const refererUrl = `https://fmoviesunblocked.net/spa/videoPlayPage/movies/${detailPath}?id=${subjectId}&type=/movie/detail`
-    const response = await this.makeRequest(
-      url + "?" + new URLSearchParams({ subjectId, se: String(season), ep: String(episode) }).toString(),
-      {
-        headers: {
-          Referer: refererUrl,
-          Origin: "https://fmoviesunblocked.net",
-        },
-      },
+    const url = `${HOST_URL_V2}/wefeed-h5api-bff/subject/download`
+    const response = await fetch(
+      url + "?" + new URLSearchParams({
+        subjectId,
+        se: String(season),
+        ep: String(episode),
+        detailPath,
+      }).toString(),
+      { headers: V2_REQUEST_HEADERS, cache: "no-store" },
     )
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`)
     return response.json()
   }
 
