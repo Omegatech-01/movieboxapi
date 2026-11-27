@@ -73,7 +73,7 @@ export function proxyUrls(data: any, isDownloadable = false, request?: NextReque
 
 export function firstMediaUrl(item: any): string | undefined {
   if (!item || typeof item !== "object") return typeof item === "string" ? item : undefined
-  const candidates = [item.url, item.streamUrl, item.stream_url, item.downloadUrl, item.download_url, item.videoUrl, item.video_url, item.src, item.href]
+  const candidates = [item.url, item.streamUrl, item.stream_url, item.playUrl, item.play_url, item.masterUrl, item.master_url, item.resourceUrl, item.resource_url, item.mediaUrl, item.media_url, item.fileUrl, item.file_url, item.videoUrl, item.video_url, item.downloadUrl, item.download_url, item.srcUrl, item.src_url, item.src, item.href, item.link]
   return candidates.find((value) => typeof value === "string" && value.length > 0)
 }
 
