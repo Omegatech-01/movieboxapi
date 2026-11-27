@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "omegatech-moviebox-api",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "NEXT_PUBLIC_HOST_URL": "https://moviebox-api.omegatech.app",
+    "MEDIA_PROXY_BASE_URL": "https://moviebox-proxy.omegatech.app",
+    "MOVIEBOX_API_HOST": "h5.aoneroom.com",
+    "MOVIEBOX_API_HOST_V2": "h5-api.aoneroom.com",
+    "CDN_USER_AGENT": "okhttp/4.12.0",
+    "FORCE_REFERER_DOMAIN": "https://fmoviesunblocked.net/"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
