@@ -25,7 +25,7 @@ function isProxyUrl(value: string): boolean {
 }
 
 function getMediaProxyHost(request?: NextRequest): string {
-  const configured = process.env.MEDIA_PROXY_BASE_URL?.trim() || "https://proxy.cinemind.name.ng"
+  const configured = process.env.MEDIA_PROXY_BASE_URL?.trim() || "https://moviebox-proxy.omegatech.app"
   if (configured) return configured.replace(/\/$/, "")
   return getHostUrl(request)
 }
