@@ -5,36 +5,41 @@ import { firstMediaUrl, proxyDownloadUrl, proxyUrl, proxyUrls, qualityLabel } fr
 const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" }
 const errorJson = (error: string, status = 400) => NextResponse.json({ status: "error", statusCode: status, creator: "God's Zeal", error }, { status, headers: corsHeaders })
 
-type StreamResource = { quality: string; url: string; streamUrl: string; downloadUrl: string; download_url: string }
+type StreamResource = { quality: string; format: string; url: string; streamUrl: string; downloadUrl: string; download_url: string }
 
-function collectResources(value: any, request: NextRequest, output: StreamResource[] = [], seen = new Set<string>()): StreamResource[] {
-  if (!value || typeof value !== "object") return output
+const VIDEO_KEY = /(?:video|stream|play|resource|download|file|media|source|master|playlist)/i
+const VIDEO_FORMAT = /\.(m3u8|mp4|mkv|mpd|webm)(?:$|[?#])/i
+
+function addResource(originalUrl: string, meta: any, request: NextRequest, output: StreamResource[], seen: Set<string>) {
+  if (!/^https?:\/\//i.test(originalUrl) || seen.has(originalUrl)) return
+  const typeText = [meta?.mimeType, meta?.mime_type, meta?.contentType, meta?.content_type, meta?.type, meta?.format].map((v) => String(v ?? "")).join(" ")
+  const hasVideoMetadata = /video|mpegurl|dash|mp4|m3u8|\d{3,4}p|4k|hd|sd/i.test(typeText)
+    || [meta?.quality, meta?.resolution, meta?.definition].some((v) => v !== undefined && v !== null && String(v).length > 0)
+  if (!VIDEO_FORMAT.test(originalUrl) && !hasVideoMetadata) return
+  seen.add(originalUrl)
+  const quality = qualityLabel(meta)
+  const stream = proxyUrl(originalUrl, request)
+  const download = proxyDownloadUrl(originalUrl, undefined, quality, request)
+  const format = VIDEO_FORMAT.exec(originalUrl)?.[1]?.toUpperCase() || (typeText || "video").toUpperCase()
+  output.push({ quality, format, url: stream, streamUrl: stream, downloadUrl: download, download_url: download })
+}
+
+function collectResources(value: any, request: NextRequest, output: StreamResource[] = [], seen = new Set<string>(), parentKey = "", parentMeta: any = {}): StreamResource[] {
+  if (!value || typeof value !== "object") {
+    if (typeof value === "string" && VIDEO_KEY.test(parentKey)) addResource(value, parentMeta, request, output, seen)
+    return output
+  }
   if (Array.isArray(value)) {
-    for (const item of value) collectResources(item, request, output, seen)
+    for (const item of value) collectResources(item, request, output, seen, parentKey, parentMeta)
     return output
   }
 
-  const originalUrl = firstMediaUrl(value)
-  if (originalUrl && /^https?:\/\//i.test(originalUrl)) {
-    const label = qualityLabel(value)
-    const urlKey = originalUrl.trim()
-    const looksLikeVideo = /\.(m3u8|mp4|mkv|mpd|webm)(?:$|[?#])/i.test(urlKey)
-      || [value.quality, value.resolution, value.definition, value.format, value.mimeType, value.type].some((v) => /video|\d{3,4}p|4k|hd|sd/i.test(String(v ?? "")))
-    if (looksLikeVideo && !seen.has(urlKey)) {
-      seen.add(urlKey)
-      const stream = proxyUrl(originalUrl, request)
-      output.push({
-        quality: label,
-        url: stream,
-        streamUrl: stream,
-        downloadUrl: proxyDownloadUrl(originalUrl, undefined, label, request),
-        download_url: proxyDownloadUrl(originalUrl, undefined, label, request),
-      })
-    }
-  }
+  const candidate = firstMediaUrl(value)
+  if (candidate) addResource(candidate, value, request, output, seen)
 
-  for (const child of Object.values(value)) {
-    if (child && typeof child === "object") collectResources(child, request, output, seen)
+  for (const [key, child] of Object.entries(value)) {
+    if (child && typeof child === "object") collectResources(child, request, output, seen, key, value)
+    else if (typeof child === "string" && VIDEO_KEY.test(key)) addResource(child, value, request, output, seen)
   }
   return output
 }
@@ -65,9 +70,11 @@ async function handle(request: NextRequest, input: any) {
       requestedQuality: quality,
       season,
       episode,
+      resourceCount: resources.length,
       resources,
       selectedResource,
       data: proxyUrls(upstream, false, request),
+      ...(resources.length ? {} : { diagnostic: "MovieBox returned no recognizable video URL. Check upstream response structure, authentication, and selected episode." }),
     }, { headers: corsHeaders })
   } catch (error) {
     return errorJson(error instanceof Error ? error.message : "API request failed", 502)
