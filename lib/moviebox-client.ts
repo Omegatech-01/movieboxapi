@@ -42,11 +42,7 @@ const DEFAULT_REQUEST_HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (X11; Linux x86_64; rv:137.0) Gecko/20100101 Firefox/137.0",
   Referer: HOST_URL_V1,
-  Host: SELECTED_HOST_V1,
   Connection: "keep-alive",
-  "X-Forwarded-For": "1.1.1.1",
-  "CF-Connecting-IP": "1.1.1.1",
-  "X-Real-IP": "1.1.1.1",
 }
 
 const V2_REFERER = "https://videodownloader.site/"
@@ -57,7 +53,6 @@ const V2_REQUEST_HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (X11; Linux x86_64; rv:137.0) Gecko/20100101 Firefox/137.0",
   Referer: V2_REFERER,
-  Host: SELECTED_HOST_V2,
 }
 
 export enum SubjectType {
@@ -326,11 +321,10 @@ export class MovieBoxClient {
     }
     if (dub) params.dub = dub
 
-    const refererUrl = `https://fmoviesunblocked.net/spa/videoPlayPage/movies/${detailPath}?id=${subjectId}&type=/movie/detail`
     const response = await this.makeRequest(url + "?" + new URLSearchParams(params).toString(), {
       headers: {
-        Referer: refererUrl,
-        Origin: "https://fmoviesunblocked.net",
+        Referer: `${this.baseUrl}/`,
+        Origin: this.baseUrl,
       },
     })
     return response.json()
